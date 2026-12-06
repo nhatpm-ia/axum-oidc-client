@@ -33,7 +33,8 @@
 //! struct MyClaims { sub: String, email: Option<String> }
 //!
 //! # fn example() -> Result<(), axum_oidc_client::errors::Error> {
-//! let key = DecodingKey::from_secret(b"my-secret");
+//! let key = DecodingKey::from_secret(b"my-secret")
+//!     .expect("non-empty HMAC secret");
 //! let config: JwtConfiguration<MyClaims> = JwtConfigurationBuilder::new()
 //!     .with_decoding_key(key)
 //!     .with_audience(vec!["my-client-id".to_string()])
@@ -371,7 +372,7 @@ impl<C: DeserializeOwned> JwtConfigurationBuilder<C> {
     /// # #[derive(Deserialize)] struct C;
     /// # fn example() -> Result<(), axum_oidc_client::errors::Error> {
     /// let config = JwtConfigurationBuilder::<C>::new()
-    ///     .with_decoding_key(DecodingKey::from_secret(b"my-secret"))
+    ///     .with_decoding_key(DecodingKey::from_secret(b"my-secret").unwrap())
     ///     .with_algorithm(Algorithm::HS256)
     ///     .build()?;
     /// # Ok(())
@@ -549,7 +550,7 @@ mod tests {
 
     #[test]
     fn test_build_with_decoding_key() {
-        let key = DecodingKey::from_secret(b"secret");
+        let key = DecodingKey::from_secret(b"secret").expect("non-empty HMAC secret");
         let config = JwtConfigurationBuilder::<TestClaims>::new()
             .with_decoding_key(key)
             .with_algorithm(Algorithm::HS256)
@@ -572,7 +573,7 @@ mod tests {
 
     #[test]
     fn test_build_with_audience() {
-        let key = DecodingKey::from_secret(b"secret");
+        let key = DecodingKey::from_secret(b"secret").expect("non-empty HMAC secret");
         let config = JwtConfigurationBuilder::<TestClaims>::new()
             .with_decoding_key(key)
             .with_algorithm(Algorithm::HS256)
@@ -585,7 +586,7 @@ mod tests {
 
     #[test]
     fn test_build_without_audience_disables_aud_check() {
-        let key = DecodingKey::from_secret(b"secret");
+        let key = DecodingKey::from_secret(b"secret").expect("non-empty HMAC secret");
         let config = JwtConfigurationBuilder::<TestClaims>::new()
             .with_decoding_key(key)
             .with_algorithm(Algorithm::HS256)
@@ -601,7 +602,7 @@ mod tests {
         // call with_decoding_key — the JWKS should be cleared.
         let mut builder = JwtConfigurationBuilder::<TestClaims>::new();
         builder.jwks = Some(Jwks { keys: vec![] });
-        let builder = builder.with_decoding_key(DecodingKey::from_secret(b"s"));
+        let builder = builder.with_decoding_key(DecodingKey::from_secret(b"s").unwrap());
         assert!(builder.jwks.is_none());
         assert!(builder.decoding_key.is_some());
     }

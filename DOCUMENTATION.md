@@ -811,7 +811,7 @@ let config = JwtConfigurationBuilder::<OidcClaims>::new()
 use jsonwebtoken::{DecodingKey, Algorithm};
 
 let config = JwtConfigurationBuilder::<OidcClaims>::new()
-    .with_decoding_key(DecodingKey::from_secret(b"secret"))
+    .with_decoding_key(DecodingKey::from_secret(b"secret").expect("non-empty HMAC secret"))
     .with_algorithm(Algorithm::HS256)
     .build()?;
 ```
