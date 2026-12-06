@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Updated dependency versions:
+  - `jsonwebtoken` 10 → 12
+  - `base64` 0.22 → 0.23
+  - `html-escape` 0.2 → 0.3
+  - `tower-http` 0.6 → 0.7 (examples)
+
+### Breaking
+
+- `jsonwebtoken` 12 changed the key constructors re-exported by this crate to return a `Result` to reject empty HMAC keys. `DecodingKey::from_secret`, `DecodingKey::from_base64_secret`, `EncodingKey::from_secret`, and the `jsonwebtoken` 12 `EncodingKey`/`DecodingKey` constructors now return `Result<_>`, so callers must handle the error (e.g. `DecodingKey::from_secret(b"…")?`).
+
 ## [0.7.0] - 2026-06-04
 
 ### Added

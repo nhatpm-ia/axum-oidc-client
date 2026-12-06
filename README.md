@@ -169,7 +169,7 @@ async fn protected(JwtClaims(claims): JwtClaims<OidcClaims>) -> String {
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Option A: shared secret (HS256)
     let config = JwtConfigurationBuilder::<OidcClaims>::new()
-        .with_decoding_key(DecodingKey::from_secret(b"my-secret"))
+        .with_decoding_key(DecodingKey::from_secret(b"my-secret").expect("non-empty HMAC secret"))
         .with_algorithm(Algorithm::HS256)
         .with_audience(vec!["my-client-id".to_string()])
         .build()?;

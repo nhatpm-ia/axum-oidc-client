@@ -39,7 +39,8 @@
 //! }
 //!
 //! # async fn example() -> Result<(), axum_oidc_client::errors::Error> {
-//! let key = DecodingKey::from_secret(b"my-secret");
+//! let key = DecodingKey::from_secret(b"my-secret")
+//!     .expect("non-empty HMAC secret");
 //! let config = JwtConfigurationBuilder::<OidcClaims>::new()
 //!     .with_decoding_key(key)
 //!     .with_algorithm(Algorithm::HS256)
@@ -326,13 +327,13 @@ mod tests {
             zoneinfo: None,
             extra: Default::default(),
         };
-        let key = EncodingKey::from_secret(secret);
+        let key = EncodingKey::from_secret(secret).expect("non-empty HMAC secret");
         jsonwebtoken::encode(&jsonwebtoken::Header::default(), &claims, &key).unwrap()
     }
 
     fn config(secret: &[u8]) -> Arc<JwtConfiguration<OidcClaims>> {
         let cfg = JwtConfigurationBuilder::<OidcClaims>::new()
-            .with_decoding_key(DecodingKey::from_secret(secret))
+            .with_decoding_key(DecodingKey::from_secret(secret).expect("non-empty HMAC secret"))
             .with_algorithm(Algorithm::HS256)
             .with_exp_validation(true)
             .build()

@@ -60,7 +60,8 @@ use crate::errors::Error;
 /// use axum_oidc_client::jwt::{decode_jwt, DecodingKey, Algorithm, Validation};
 ///
 /// # fn example() -> Result<(), axum_oidc_client::errors::Error> {
-/// let key = DecodingKey::from_secret(b"my-secret");
+/// let key = DecodingKey::from_secret(b"my-secret")
+///     .expect("non-empty HMAC secret");
 /// let mut validation = Validation::new(Algorithm::HS256);
 /// // Disable audience check for this example.
 /// validation.validate_aud = false;
@@ -171,7 +172,7 @@ mod tests {
     }
 
     fn encode_hs256(claims: &OidcClaims, secret: &[u8]) -> String {
-        let key = EncodingKey::from_secret(secret);
+        let key = EncodingKey::from_secret(secret).expect("non-empty HMAC secret");
         jsonwebtoken::encode(&Header::default(), claims, &key).unwrap()
     }
 
@@ -181,7 +182,7 @@ mod tests {
         let claims = make_claims("user-123");
         let token = encode_hs256(&claims, secret);
 
-        let key = DecodingKey::from_secret(secret);
+        let key = DecodingKey::from_secret(secret).expect("non-empty HMAC secret");
         let mut validation = Validation::new(Algorithm::HS256);
         validation.set_audience(&["test-client"]);
 
@@ -199,7 +200,7 @@ mod tests {
         let claims = make_claims("user-123");
         let token = encode_hs256(&claims, b"correct-secret");
 
-        let key = DecodingKey::from_secret(b"wrong-secret");
+        let key = DecodingKey::from_secret(b"wrong-secret").expect("non-empty HMAC secret");
         let mut validation = Validation::new(Algorithm::HS256);
         validation.validate_aud = false;
 
@@ -219,7 +220,7 @@ mod tests {
         let secret = b"test-secret-key";
         let token = encode_hs256(&claims, secret);
 
-        let key = DecodingKey::from_secret(secret);
+        let key = DecodingKey::from_secret(secret).expect("non-empty HMAC secret");
         let mut validation = Validation::new(Algorithm::HS256);
         validation.validate_aud = false;
 
@@ -236,7 +237,7 @@ mod tests {
         let secret = b"test-secret-key";
         let token = encode_hs256(&claims, secret);
 
-        let key = DecodingKey::from_secret(secret);
+        let key = DecodingKey::from_secret(secret).expect("non-empty HMAC secret");
         let mut validation = Validation::new(Algorithm::HS256);
         validation.set_audience(&["different-client"]);
 

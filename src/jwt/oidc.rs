@@ -40,7 +40,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 /// use axum_oidc_client::jwt::{OidcClaims, decode_jwt, DecodingKey, Algorithm, Validation};
 ///
 /// # fn example() -> Result<(), axum_oidc_client::errors::Error> {
-/// let key = DecodingKey::from_secret(b"secret");
+/// let key = DecodingKey::from_secret(b"secret").expect("non-empty HMAC secret");
 /// let validation = Validation::new(Algorithm::HS256);
 /// let data = decode_jwt("eyJ...", &key, &validation)?;
 ///
